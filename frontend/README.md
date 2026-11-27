@@ -1,13 +1,18 @@
-# Frontend
+# Frontend — React + Vite
 
-This directory will contain the AquaPulse user interface.
+## Run locally
 
-**Planned stack:** React.
+```bash
+npm install
+npm run dev
+```
 
-Planned screens may include:
-- Home / overview
-- Submit a water report
-- Reports by area
-- Alerts dashboard
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
-The React application and its `package.json` will be added when frontend development begins.
+Starter files:
+- `src/App.jsx`: initial landing screen
+- `src/main.jsx`: React entry point
+- `src/styles.css`: global styles
+- `vite.config.js`: Vite configuration
+
+This is only the initial frontend scaffold; real pages and API integration are still to be developed.

@@ -1,13 +1,19 @@
-# Backend
+# Backend — Node.js + Express
 
-This directory will contain the AquaPulse server-side application.
+## Run locally
 
-**Planned stack:** Node.js + Express.
+1. Copy `.env.example` to `.env`.
+2. Install dependencies: `npm install`.
+3. Start development server: `npm run dev`.
 
-Responsibilities may include:
-- Accepting and validating user reports.
-- Exposing API endpoints to the frontend.
-- Publishing report events to Kafka.
-- Providing report and alert data to the frontend.
+On Windows PowerShell, copy the environment file with:
 
-The server code, dependencies, and `.env.example` will be added during backend implementation. Never commit real credentials or `.env` files.
+```powershell
+Copy-Item .env.example .env
+```
+
+Health-check endpoint:
+
+`GET http://localhost:5000/api/health`
+
+Kafka and MongoDB packages are included as planned dependencies, but their connections and report API routes have not yet been implemented.

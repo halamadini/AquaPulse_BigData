@@ -1,68 +1,98 @@
 # AquaPulse 💧
 ### Smart Water Availability Monitoring System
 
-AquaPulse is a system for monitoring water availability across different areas. Users can submit reports about water outages or low water pressure. The system collects and analyzes reports to identify possible local water-supply issues and generate alerts when report activity meets defined conditions.
+AquaPulse is a system for monitoring water availability across different areas. Users can submit reports about water outages or low water pressure. The system collects and analyzes reports to identify possible local water-supply issues and generate alerts when report activity meets configured conditions.
 
-## Project goals
-- Allow users to submit water-related reports.
-- Collect reports from different areas.
-- Identify possible duplicate reports.
-- Analyze incoming reports and detect unusual report activity by area.
-- Store reports, analysis results, and alerts.
+## Repository components
 
-## Planned technology stack
-| Component | Technology | Responsibility |
+| Folder | Purpose | Planned technology |
 |---|---|---|
-| Frontend | React | User interface and report submission |
-| Backend | Node.js + Express | API and communication between components |
-| Streaming | Apache Kafka | Receive and transport report events |
-| Processing | Apache Spark (Scala) | Analyze incoming reports |
-| Duplicate detection | Bloom Filter | Help identify likely duplicate reports |
-| Database | MongoDB | Store reports and analysis results |
+| `frontend/` | User interface | React + Vite |
+| `backend/` | API, report validation, event publishing | Node.js + Express |
+| `bigdata/` | Streaming and analysis | Kafka + Spark (Scala) + Bloom Filter |
+| `data/` | Small simulated datasets | JSON |
+| `docs/` | Architecture and project documentation | Markdown / diagrams |
 
-> The exact implementation and integration details may be adjusted by the team during development.
+MongoDB and Kafka can be started locally using Docker Compose from the repository root.
 
-## System workflow (planned)
-1. A user submits a water report through the frontend.
-2. The backend validates the report and publishes an event to Kafka.
-3. The data-processing pipeline checks for likely duplicates using a Bloom Filter.
-4. Spark analyzes valid reports, for example by area and time window.
-5. The system stores reports and analysis results in MongoDB.
-6. The application displays alerts when configured thresholds indicate a possible issue.
+## Requirements
 
-## Data
-The initial version is planned to use simulated reports. It does not require physical sensors or a live connection to water companies.
+- Git
+- Node.js (LTS) and npm
+- Docker Desktop (for Kafka and MongoDB)
+- JDK 17 or a JDK version supported by the selected Spark release
+- sbt (for the Scala/Spark module)
 
-Example report:
+## Start the local services
 
-```json
-{
-  "reportId": "sample-001",
-  "area": "Nablus",
-  "issueType": "WATER_OUTAGE",
-  "description": "Water is currently unavailable",
-  "reportedAt": "2026-11-26T09:30:00Z"
-}
+From the repository root:
+
+```bash
+docker compose up -d
 ```
 
-## Repository structure
+This starts:
+- Kafka at `localhost:9092`
+- MongoDB at `localhost:27017`
 
-```text
-AquaPulse/
-├── frontend/
-├── backend/
-├── bigdata/
-│   ├── kafka/
-│   ├── spark/
-│   └── bloom-filter/
-├── data/
-├── docs/
-├── .gitignore
-└── README.md
+To stop the services:
+
+```bash
+docker compose down
 ```
 
-## Getting started
-This repository currently contains the initial project structure and documentation. Application code, dependencies, environment variables, and run instructions will be added as each component is implemented.
+To stop and remove local database/broker data too:
+
+```bash
+docker compose down -v
+```
+
+## Start the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite will print the local development URL in the terminal.
+
+## Start the backend
+
+In a second terminal:
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+On Windows PowerShell, if `cp` is unavailable, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The backend starter exposes `GET /api/health`. The report endpoint and Kafka publishing will be implemented in the next development step.
+
+## Build the Spark module
+
+```bash
+cd bigdata/spark
+sbt compile
+```
+
+The Spark application is a starter scaffold. Kafka consumption, Bloom Filter integration, aggregation rules, and MongoDB persistence still need to be implemented and tested by the team.
+
+## Simulated data
+
+A small sample dataset is available at `data/sample-reports.json`. It is only test data, not real water-service information.
+
+## Team workflow
+
+Before editing, run `git pull`. Work on a separate branch for each feature where possible, then open a Pull Request for review. Avoid committing `.env`, `node_modules/`, build output, or real personal data.
 
 ## Project status
-🚧 In development.
+
+🚧 Initial development scaffold. This repository contains development configuration and starter files, not a completed application.

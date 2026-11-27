@@ -1,0 +1,74 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: #17323a;
+  background: #eef7f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.card {
+  width: min(100%, 620px);
+  padding: 48px;
+  border: 1px solid #d6e7e8;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 18px 55px rgb(23 50 58 / 8%);
+  text-align: center;
+}
+
+.icon {
+  font-size: 48px;
+}
+
+.eyebrow {
+  margin: 18px 0 8px;
+  color: #087e8b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(36px, 7vw, 56px);
+}
+
+.intro {
+  max-width: 460px;
+  margin: 18px auto 24px;
+  color: #557078;
+  line-height: 1.7;
+}
+
+.status {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #e6f6ee;
+  color: #176b43;
+  font-weight: 650;
+}
+
+.note {
+  margin: 24px 0 0;
+  color: #82969b;
+  font-size: 13px;
+  line-height: 1.6;
+}
