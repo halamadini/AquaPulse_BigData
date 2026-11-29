@@ -27,8 +27,5 @@ Thumbs.db
 .project
 .classpath
 
-# Docker local data
-.docker-data/
-
 # Logs
 *.log

@@ -13,39 +13,14 @@ AquaPulse is a system for monitoring water availability across different areas. 
 | `data/` | Small simulated datasets | JSON |
 | `docs/` | Architecture and project documentation | Markdown / diagrams |
 
-MongoDB and Kafka can be started locally using Docker Compose from the repository root.
 
 ## Requirements
 
 - Git
 - Node.js (LTS) and npm
-- Docker Desktop (for Kafka and MongoDB)
 - JDK 17 or a JDK version supported by the selected Spark release
 - sbt (for the Scala/Spark module)
 
-## Start the local services
-
-From the repository root:
-
-```bash
-docker compose up -d
-```
-
-This starts:
-- Kafka at `localhost:9092`
-- MongoDB at `localhost:27017`
-
-To stop the services:
-
-```bash
-docker compose down
-```
-
-To stop and remove local database/broker data too:
-
-```bash
-docker compose down -v
-```
 
 ## Start the frontend
 
