@@ -26,14 +26,9 @@ object WaterDataGenerator {
   )
 
   private val descriptions = Map(
-    "WATER_OUTAGE" ->
-      "Water is currently unavailable",
-
-    "LOW_WATER_PRESSURE" ->
-      "Water pressure is very low",
-
-    "WATER_LEAK" ->
-      "Water leakage reported in the area"
+    "WATER_OUTAGE" -> "Water is currently unavailable",
+    "LOW_WATER_PRESSURE" -> "Water pressure is very low",
+    "WATER_LEAK" -> "Water leakage reported in the area"
   )
 
   def generateReport(): WaterReport = {
