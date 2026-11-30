@@ -1,0 +1,31 @@
+
+[
+  {
+    "reportId": "WR-001",
+    "area": "Nablus",
+    "issueType": "WATER_OUTAGE",
+    "description": "Water is currently unavailable",
+    "reportedAt": "2026-11-27T09:00:00Z"
+  },
+  {
+    "reportId": "WR-002",
+    "area": "Jenin",
+    "issueType": "LOW_WATER_PRESSURE",
+    "description": "Water pressure is very low",
+    "reportedAt": "2026-11-27T09:05:00Z"
+  },
+  {
+    "reportId": "WR-003",
+    "area": "Tulkarm",
+    "issueType": "WATER_LEAK",
+    "description": "Water leakage reported in the area",
+    "reportedAt": "2026-11-27T09:10:00Z"
+  },
+  {
+    "reportId": "WR-001",
+    "area": "Nablus",
+    "issueType": "WATER_OUTAGE",
+    "description": "Water is currently unavailable",
+    "reportedAt": "2026-11-27T09:00:00Z"
+  }
+]
