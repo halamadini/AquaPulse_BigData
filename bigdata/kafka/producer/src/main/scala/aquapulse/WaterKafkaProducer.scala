@@ -5,7 +5,7 @@ import org.apache.kafka.clients.producer.{KafkaProducer, ProducerRecord}
 import org.apache.kafka.common.serialization.StringSerializer
 import com.fasterxml.jackson.databind.ObjectMapper
 import java.util.Properties
-
+import com.fasterxml.jackson.module.scala.DefaultScalaModule
 object WaterKafkaProducer {
 
   def main(args: Array[String]): Unit = {
@@ -22,7 +22,7 @@ object WaterKafkaProducer {
 
     // JSON converter
     val mapper = new ObjectMapper()
-
+    mapper.registerModule(DefaultScalaModule)
     // Kafka topic
     val topic = "water-reports"
 
