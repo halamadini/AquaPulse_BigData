@@ -1,46 +1,47 @@
 package com.aquapulse
 
 import org.apache.spark.sql.{DataFrame, Row}
+import scala.collection.mutable
 
 object ReportDeduplication {
 
-  private val bloomFilter = new BloomFilter(1000, 3)
+  private val bloomFilter = new BloomFilter(10000, 3)
 
-  private val seenReports =
-    scala.collection.mutable.HashSet[String]()
+  private val seenReports = mutable.HashSet[String]()
 
   def removeDuplicates(df: DataFrame): DataFrame = {
 
-    val uniqueReports =
-      scala.collection.mutable.ArrayBuffer[Row]()
+    require(!df.isStreaming,
+      "Pass a micro-batch DataFrame using foreachBatch")
 
-    val reports = df.collect()
+    val uniqueReports = mutable.ArrayBuffer[Row]()
 
-    for (report <- reports) {
+    val reports = df.toLocalIterator()
+
+    while (reports.hasNext) {
+
+      val report = reports.next()
 
       val reportId = report.getAs[String]("reportId")
 
-      if (bloomFilter.mightContain(reportId)) {
+      if (reportId != null && reportId.trim.nonEmpty) {
 
-        if (!seenReports.contains(reportId)) {
+        if (!bloomFilter.mightContain(reportId) ||
+          !seenReports.contains(reportId)) {
 
           bloomFilter.add(reportId)
+
           seenReports.add(reportId)
+
           uniqueReports += report
-
         }
-
-      } else {
-
-        bloomFilter.add(reportId)
-        seenReports.add(reportId)
-        uniqueReports += report
-
       }
     }
 
     df.sparkSession.createDataFrame(
-      df.sparkSession.sparkContext.parallelize(uniqueReports.toSeq),
+      df.sparkSession.sparkContext.parallelize(
+        uniqueReports.toSeq
+      ),
       df.schema
     )
   }
