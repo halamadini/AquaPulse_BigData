@@ -16,20 +16,19 @@ object WaterReportsStreaming {
       ReportDataCleaner.cleanReports(rawReports)
     val query = cleanReports.writeStream
       .foreachBatch { (batchDF: DataFrame, batchId: Long) =>
-        println(s"\n========== BATCH: $batchId ==========")
-
+        println(s"Processing Batch: $batchId")
         val result =
           ReportProcessingPipeline.processBatch(batchDF)
-        println(s"Received reports: ${result.receivedCount}")
-        println(s"Accepted reports: ${result.acceptedCount}")
-        println("\n========== CLEAN REPORTS ==========")
+        println(s"Received Reports: ${result.receivedCount}")
+        println(s"Accepted Reports: ${result.acceptedCount}")
+        println("========== CLEAN REPORTS ==========")
         result.cleanReports.show(false)
-        println("\n========== SPARK SQL ANALYSIS ==========")
+        println("========== ALL ANALYSIS RESULTS ==========")
         SparkSQLAnalysis.displayResults(result.analysisResults)
       }
       .option(
         "checkpointLocation",
-        "target/checkpoints/pipeline-integration"
+        "target/checkpoints/clean-reports-handoff"
       )
       .start()
     query.awaitTermination()
