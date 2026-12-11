@@ -1,6 +1,8 @@
+
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import { connectDB } from './config/database.js'
 
 const app = express()
 const port = Number(process.env.PORT || 5000)
@@ -16,6 +18,19 @@ app.get('/api/health', (_req, res) => {
   })
 })
 
-app.listen(port, () => {
-  console.log(`AquaPulse backend listening on http://localhost:${port}`)
-})
+async function startServer() {
+  try {
+    await connectDB()
+
+    app.listen(port, () => {
+      console.log(
+          `AquaPulse backend listening on http://localhost:${port}`
+      )
+    })
+  } catch (error) {
+    console.error('Failed to start AquaPulse backend:', error.message)
+    process.exit(1)
+  }
+}
+
+startServer()
