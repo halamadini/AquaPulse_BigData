@@ -4,11 +4,92 @@ import org.apache.spark.sql.{SparkSession, DataFrame}
 
 object SparkSQLAnalysis {
 
-  def analyze(cleanDF: DataFrame): (DataFrame, DataFrame) = {
+  // Analyze clean water reports
+  def analyzeAll(cleanDF: DataFrame): Map[String, DataFrame] = {
+
+    require(!cleanDF.isStreaming,
+      "Pass a micro-batch DataFrame using foreachBatch")
 
     val spark = cleanDF.sparkSession
 
     cleanDF.createOrReplaceTempView("reports")
+
+    // Query 1: Total number of reports
+    val totalReports = spark.sql("""
+      SELECT COUNT(*) AS totalReports
+      FROM reports
+    """)
+
+    // Query 2: Reports by area
+    val reportsByArea = spark.sql("""
+      SELECT area, COUNT(*) AS totalReports
+      FROM reports
+      GROUP BY area
+      ORDER BY totalReports DESC, area ASC
+    """)
+
+    // Query 3: Reports by issue type
+    val reportsByIssue = spark.sql("""
+      SELECT issueType, COUNT(*) AS totalReports
+      FROM reports
+      GROUP BY issueType
+      ORDER BY totalReports DESC, issueType ASC
+    """)
+
+    // Query 4: Unique reports
+    val uniqueReports = spark.sql("""
+      SELECT COUNT(DISTINCT reportId) AS uniqueReports
+      FROM reports
+    """)
+
+    // Query 5: Remaining duplicates
+    val duplicateReports = spark.sql("""
+      SELECT reportId, COUNT(*) AS occurrences
+      FROM reports
+      GROUP BY reportId
+      HAVING COUNT(*) > 1
+    """)
+
+    // Query 6: Reports by area and issue
+    val reportsByAreaAndIssue = spark.sql("""
+      SELECT area, issueType,
+      COUNT(*) AS totalReports
+      FROM reports
+      GROUP BY area, issueType
+      ORDER BY totalReports DESC, area ASC
+    """)
+
+    // Query 7: Unique reports by area
+    val uniqueReportsByArea = spark.sql("""
+      SELECT area,
+      COUNT(DISTINCT reportId) AS uniqueReports
+      FROM reports
+      GROUP BY area
+      ORDER BY uniqueReports DESC, area ASC
+    """)
+
+    // Query 8: Water outage percentage
+    val waterOutagePercentage = spark.sql("""
+      SELECT CASE
+        WHEN COUNT(*) = 0 THEN 0.0
+        ELSE ROUND(
+          SUM(CASE WHEN issueType = 'WATER_OUTAGE'
+            THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2
+        )
+      END AS waterOutagePercentage
+      FROM reports
+    """)
+
+    // Query 9: Most affected areas
+    val areaRanking = spark.sql("""
+      SELECT area, COUNT(*) AS totalReports,
+      DENSE_RANK() OVER (
+        ORDER BY COUNT(*) DESC
+      ) AS areaRank
+      FROM reports
+      GROUP BY area
+      ORDER BY areaRank ASC, area ASC
+    """)
 
     // Query 10: Water issue statistics by area
     val areaStatistics = spark.sql("""
@@ -38,9 +119,60 @@ object SparkSQLAnalysis {
       ORDER BY reportedAt ASC
     """)
 
-    (areaStatistics, alerts)
+    // Return all analysis results
+    Map(
+      "totalReports" -> totalReports,
+      "reportsByArea" -> reportsByArea,
+      "reportsByIssue" -> reportsByIssue,
+      "uniqueReports" -> uniqueReports,
+      "duplicateReports" -> duplicateReports,
+      "reportsByAreaAndIssue" -> reportsByAreaAndIssue,
+      "uniqueReportsByArea" -> uniqueReportsByArea,
+      "waterOutagePercentage" -> waterOutagePercentage,
+      "areaRanking" -> areaRanking,
+      "areaStatistics" -> areaStatistics,
+      "alerts" -> alerts
+    )
   }
 
+  // Keep compatibility with the previous method
+  def analyze(cleanDF: DataFrame): (DataFrame, DataFrame) = {
+
+    val results = analyzeAll(cleanDF)
+
+    (
+      results("areaStatistics"),
+      results("alerts")
+    )
+  }
+
+  // Display all analysis results
+  def displayResults(results: Map[String, DataFrame]): Unit = {
+
+    val queryNames = Seq(
+      "totalReports",
+      "reportsByArea",
+      "reportsByIssue",
+      "uniqueReports",
+      "duplicateReports",
+      "reportsByAreaAndIssue",
+      "uniqueReportsByArea",
+      "waterOutagePercentage",
+      "areaRanking",
+      "areaStatistics",
+      "alerts"
+    )
+
+    queryNames.zipWithIndex.foreach {
+      case (name, index) =>
+
+        println(s"\n===== Query ${index + 1}: $name =====")
+
+        results(name).show(false)
+    }
+  }
+
+  // Local testing without Kafka
   def main(args: Array[String]): Unit = {
 
     val spark = SparkSession.builder()
@@ -50,98 +182,35 @@ object SparkSQLAnalysis {
 
     spark.sparkContext.setLogLevel("ERROR")
 
-    val df = spark.read
-      .option("multiLine", "true")
-      .json("../../data/water-reports.json")
+    try {
 
-    df.printSchema()
-    df.show(false)
+      val df = spark.read
+        .option("multiLine", "true")
+        .json("../../data/water-reports.json")
 
-    val cleanDF = ReportDeduplication.removeDuplicates(df)
+      println("\n===== Original Reports =====")
 
-    cleanDF.show(false)
+      df.printSchema()
+      df.show(false)
 
-    cleanDF.createOrReplaceTempView("reports")
+      val cleanDF =
+        ReportDeduplication.removeDuplicates(df)
 
-    // Query 1: Total number of reports
-    spark.sql("""
-      SELECT COUNT(*) AS totalReports
-      FROM reports
-    """).show()
+      println("\n===== Clean Reports =====")
 
-    // Query 2: Number of reports by area
-    spark.sql("""
-      SELECT area, COUNT(*) AS totalReports
-      FROM reports
-      GROUP BY area
-      ORDER BY totalReports DESC, area ASC
-    """).show()
+      cleanDF.show(false)
 
-    // Query 3: Number of reports by issue type
-    spark.sql("""
-      SELECT issueType, COUNT(*) AS totalReports
-      FROM reports
-      GROUP BY issueType
-      ORDER BY totalReports DESC, issueType ASC
-    """).show(false)
+      println(s"Received Reports: ${df.count()}")
+      println(s"Accepted Reports: ${cleanDF.count()}")
 
-    // Query 4: Number of unique reports
-    spark.sql("""
-      SELECT COUNT(DISTINCT reportId) AS uniqueReports
-      FROM reports
-    """).show()
+      val results = analyzeAll(cleanDF)
 
-    // Query 5: Detect duplicate reports
-    spark.sql("""
-      SELECT reportId, COUNT(*) AS occurrences
-      FROM reports
-      GROUP BY reportId
-      HAVING COUNT(*) > 1
-    """).show()
+      displayResults(results)
 
-    // Query 6: Reports by area and issue type
-    spark.sql("""
-      SELECT area, issueType, COUNT(*) AS totalReports
-      FROM reports
-      GROUP BY area, issueType
-      ORDER BY totalReports DESC, area ASC
-    """).show(false)
+      println("\nAll SQL queries executed successfully!")
 
-    // Query 7: Unique reports by area
-    spark.sql("""
-      SELECT area, COUNT(DISTINCT reportId) AS uniqueReports
-      FROM reports
-      GROUP BY area
-      ORDER BY uniqueReports DESC, area ASC
-    """).show()
-
-    // Query 8: Water outage percentage
-    spark.sql("""
-      SELECT ROUND(
-        SUM(CASE WHEN issueType = 'WATER_OUTAGE'
-        THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2
-      ) AS waterOutagePercentage
-      FROM reports
-    """).show()
-
-    // Query 9: Most affected areas
-    spark.sql("""
-      SELECT area, COUNT(*) AS totalReports,
-      DENSE_RANK() OVER (
-        ORDER BY COUNT(*) DESC
-      ) AS areaRank
-      FROM reports
-      GROUP BY area
-      ORDER BY areaRank ASC, area ASC
-    """).show()
-
-    // Execute Query 10 and Query 11
-    val (areaStatistics, alerts) = analyze(cleanDF)
-
-    areaStatistics.show(false)
-
-    alerts.show(false)
-
-    spark.stop()
+    } finally {
+      spark.stop()
+    }
   }
 }
