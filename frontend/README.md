@@ -1,18 +1,26 @@
-# Frontend — React + Vite
+# AquaPulse Frontend — Dashboard First
 
-## Run locally
+The interface is focused on monitoring the real-time data pipeline. Citizen report submission pages have been removed from the main navigation and routes.
 
-```bash
-npm install
-npm run dev
-```
+## Pages
+- Dashboard overview
+- Live Monitoring (incoming reports and periodic refresh)
+- Area Map
+- Analytics & Statistics
+- Alerts (filter by severity)
+- Authorities Dashboard
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+## Data flow
+The frontend reads reports, latest area statistics, and alerts from the existing Express API:
+- `GET /api/reports`
+- `GET /api/analytics/statistics/latest`
+- `GET /api/analytics/alerts`
 
-Starter files:
-- `src/App.jsx`: initial landing screen
-- `src/main.jsx`: React entry point
-- `src/styles.css`: global styles
-- `vite.config.js`: Vite configuration
+The frontend refreshes dashboard data every 20 seconds. This displays data already stored by the backend; it does not itself prove the Kafka → Spark → MongoDB pipeline is running. Verify that pipeline separately during integration testing.
 
-This is only the initial frontend scaffold; real pages and API integration are still to be developed.
+## Run
+From this `frontend` folder:
+1. `npm install`
+2. `npm run dev`
+
+Keep the backend running separately at `http://localhost:5000`. Set `VITE_API_URL` in `.env` if the API uses another address.
