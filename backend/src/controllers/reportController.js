@@ -5,6 +5,18 @@ import {
     getReportsByArea
 } from '../models/Report.js';
 
+function handleError(res, error, operation) {
+    console.error(`${operation}:`, error);
+
+    const statusCode = error.statusCode || 500;
+
+    return res.status(statusCode).json({
+        success: false,
+        message: statusCode === 400
+            ? error.message
+            : 'An internal server error occurred'
+    });
+}
 
 export async function createReports(req, res) {
     try {
@@ -28,15 +40,9 @@ export async function createReports(req, res) {
         });
 
     } catch (error) {
-        console.error('Create reports error:', error);
-
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleError(res, error, 'Create reports error');
     }
 }
-
 
 export async function listReports(req, res) {
     try {
@@ -49,15 +55,9 @@ export async function listReports(req, res) {
         });
 
     } catch (error) {
-        console.error('Get reports error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve reports'
-        });
+        return handleError(res, error, 'Get reports error');
     }
 }
-
 
 export async function listReportsByArea(req, res) {
     try {
@@ -80,11 +80,7 @@ export async function listReportsByArea(req, res) {
         });
 
     } catch (error) {
-        console.error('Get reports by area error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve area reports'
-        });
+        return handleError(res, error, 'Get reports by area error');
     }
 }
+

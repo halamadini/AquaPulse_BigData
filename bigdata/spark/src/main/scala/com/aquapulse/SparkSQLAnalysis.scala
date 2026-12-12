@@ -93,18 +93,19 @@ object SparkSQLAnalysis {
 
     // Query 10: Water issue statistics by area
     val areaStatistics = spark.sql("""
-      SELECT area,
-      COUNT(*) AS totalReports,
-      SUM(CASE WHEN issueType = 'WATER_OUTAGE'
-        THEN 1 ELSE 0 END) AS waterOutages,
-      SUM(CASE WHEN issueType = 'LOW_WATER_PRESSURE'
-        THEN 1 ELSE 0 END) AS lowPressure,
-      SUM(CASE WHEN issueType = 'WATER_LEAK'
-        THEN 1 ELSE 0 END) AS waterLeaks
-      FROM reports
-      GROUP BY area
-      ORDER BY area ASC
-    """)
+    SELECT area,
+    COUNT(*) AS totalReports,
+    SUM(CASE WHEN issueType = 'WATER_OUTAGE'
+      THEN 1 ELSE 0 END) AS waterOutages,
+    SUM(CASE WHEN issueType = 'LOW_WATER_PRESSURE'
+      THEN 1 ELSE 0 END) AS lowPressure,
+    SUM(CASE WHEN issueType = 'WATER_LEAK'
+      THEN 1 ELSE 0 END) AS waterLeaks,
+    current_timestamp() AS calculatedAt
+    FROM reports
+    GROUP BY area
+    ORDER BY area ASC
+  """)
 
     // Query 11: Water issue alerts
     val alerts = spark.sql("""

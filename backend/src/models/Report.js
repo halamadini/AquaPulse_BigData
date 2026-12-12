@@ -9,10 +9,15 @@ const VALID_ISSUE_TYPES = [
     'WATER_LEAK'
 ];
 
+function validationError(message) {
+    const error = new Error(message);
+    error.statusCode = 400;
+    return error;
+}
 
 function prepareReport(report) {
-    if (!report || typeof report !== 'object') {
-        throw new Error('Invalid report object');
+    if (!report || typeof report !== 'object' || Array.isArray(report)) {
+        throw validationError('Invalid report object');
     }
 
     const reportId = String(report.reportId ?? '').trim();
@@ -25,20 +30,15 @@ function prepareReport(report) {
 
     const reportedAt = new Date(report.reportedAt);
 
-    if (!reportId) {
-        throw new Error('Report ID is required');
-    }
-
-    if (!area) {
-        throw new Error('Area is required');
-    }
+    if (!reportId) throw validationError('Report ID is required');
+    if (!area) throw validationError('Area is required');
 
     if (!VALID_ISSUE_TYPES.includes(issueType)) {
-        throw new Error('Invalid issue type');
+        throw validationError('Invalid issue type');
     }
 
     if (Number.isNaN(reportedAt.getTime())) {
-        throw new Error('Invalid reportedAt timestamp');
+        throw validationError('Invalid reportedAt timestamp');
     }
 
     return {
@@ -50,18 +50,22 @@ function prepareReport(report) {
     };
 }
 
-
 export async function saveReports(reports) {
     if (!Array.isArray(reports)) {
-        throw new Error('Reports must be an array');
+        throw validationError('Reports must be an array');
     }
 
     if (reports.length === 0) {
         return {
             received: 0,
-            saved: 0
+            inserted: 0,
+            updated: 0,
+            matched: 0
         };
     }
+
+    // Validate all reports before writing anything.
+    const preparedReports = reports.map(prepareReport);
 
     const db = getDB();
     const collection = db.collection(COLLECTION_NAME);
@@ -71,14 +75,10 @@ export async function saveReports(reports) {
         { unique: true }
     );
 
-    const preparedReports = reports.map(prepareReport);
-
     const operations = preparedReports.map(report => ({
         updateOne: {
             filter: { reportId: report.reportId },
-            update: {
-                $set: report
-            },
+            update: { $set: report },
             upsert: true
         }
     }));
@@ -96,7 +96,6 @@ export async function saveReports(reports) {
     };
 }
 
-
 export async function getAllReports() {
     const db = getDB();
 
@@ -105,7 +104,6 @@ export async function getAllReports() {
         .sort({ reportedAt: -1 })
         .toArray();
 }
-
 
 export async function getReportsByArea(area) {
     const db = getDB();

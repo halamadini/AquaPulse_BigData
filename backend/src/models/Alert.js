@@ -16,10 +16,15 @@ const VALID_ALERT_LEVELS = [
     'UNKNOWN'
 ];
 
+function validationError(message) {
+    const error = new Error(message);
+    error.statusCode = 400;
+    return error;
+}
 
 function prepareAlert(alert) {
-    if (!alert || typeof alert !== 'object') {
-        throw new Error('Invalid alert object');
+    if (!alert || typeof alert !== 'object' || Array.isArray(alert)) {
+        throw validationError('Invalid alert object');
     }
 
     const reportId = String(alert.reportId ?? '').trim();
@@ -29,24 +34,19 @@ function prepareAlert(alert) {
 
     const reportedAt = new Date(alert.reportedAt);
 
-    if (!reportId) {
-        throw new Error('Report ID is required');
-    }
-
-    if (!area) {
-        throw new Error('Area is required');
-    }
+    if (!reportId) throw validationError('Report ID is required');
+    if (!area) throw validationError('Area is required');
 
     if (!VALID_ISSUE_TYPES.includes(issueType)) {
-        throw new Error('Invalid issue type');
+        throw validationError('Invalid issue type');
     }
 
     if (!VALID_ALERT_LEVELS.includes(alertLevel)) {
-        throw new Error('Invalid alert level');
+        throw validationError('Invalid alert level');
     }
 
     if (Number.isNaN(reportedAt.getTime())) {
-        throw new Error('Invalid reportedAt timestamp');
+        throw validationError('Invalid reportedAt timestamp');
     }
 
     return {
@@ -58,37 +58,34 @@ function prepareAlert(alert) {
     };
 }
 
-
 export async function saveAlerts(alerts) {
     if (!Array.isArray(alerts)) {
-        throw new Error('Alerts must be an array');
+        throw validationError('Alerts must be an array');
     }
 
     if (alerts.length === 0) {
         return {
             received: 0,
             inserted: 0,
-            updated: 0
+            updated: 0,
+            matched: 0
         };
     }
 
+    const preparedAlerts = alerts.map(prepareAlert);
+
     const db = getDB();
     const collection = db.collection(COLLECTION_NAME);
-
 
     await collection.createIndex(
         { reportId: 1 },
         { unique: true }
     );
 
-    const preparedAlerts = alerts.map(prepareAlert);
-
     const operations = preparedAlerts.map(alert => ({
         updateOne: {
             filter: { reportId: alert.reportId },
-            update: {
-                $set: alert
-            },
+            update: { $set: alert },
             upsert: true
         }
     }));
@@ -106,7 +103,6 @@ export async function saveAlerts(alerts) {
     };
 }
 
-
 export async function getAllAlerts() {
     const db = getDB();
 
@@ -116,7 +112,6 @@ export async function getAllAlerts() {
         .toArray();
 }
 
-
 export async function getAlertsByArea(area) {
     const db = getDB();
 
@@ -125,7 +120,6 @@ export async function getAlertsByArea(area) {
         .sort({ reportedAt: -1 })
         .toArray();
 }
-
 
 export async function getAlertsByLevel(alertLevel) {
     const db = getDB();

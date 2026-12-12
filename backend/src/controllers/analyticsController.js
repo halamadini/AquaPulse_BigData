@@ -9,15 +9,32 @@ import {
 import {
     saveAreaStatistics,
     getAllAreaStatistics,
-    getLatestAreaStatistics
+    getLatestAreaStatistics,
+    getDashboardSummary
 } from '../models/AreaStatistics.js';
 
+function handleError(res, error, operation) {
+    console.error(`${operation}:`, error);
+
+    const statusCode = error.statusCode || 500;
+
+    return res.status(statusCode).json({
+        success: false,
+        message: statusCode === 400
+            ? error.message
+            : 'An internal server error occurred'
+    });
+}
 
 export async function saveAnalytics(req, res) {
     try {
-        const { areaStatistics = [], alerts = [] } = req.body ?? {};
+        const {
+            areaStatistics = [],
+            alerts = []
+        } = req.body ?? {};
 
-        if (!Array.isArray(areaStatistics) || !Array.isArray(alerts)) {
+        if (!Array.isArray(areaStatistics) ||
+            !Array.isArray(alerts)) {
             return res.status(400).json({
                 success: false,
                 message: 'areaStatistics and alerts must be arrays'
@@ -53,15 +70,23 @@ export async function saveAnalytics(req, res) {
         });
 
     } catch (error) {
-        console.error('Save analytics error:', error);
-
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });
+        return handleError(res, error, 'Save analytics error');
     }
 }
 
+export async function getSummary(req, res) {
+    try {
+        const summary = await getDashboardSummary();
+
+        return res.status(200).json({
+            success: true,
+            data: summary
+        });
+
+    } catch (error) {
+        return handleError(res, error, 'Get dashboard summary error');
+    }
+}
 
 export async function listLatestAreaStatistics(req, res) {
     try {
@@ -74,15 +99,9 @@ export async function listLatestAreaStatistics(req, res) {
         });
 
     } catch (error) {
-        console.error('Get area statistics error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve area statistics'
-        });
+        return handleError(res, error, 'Get area statistics error');
     }
 }
-
 
 export async function listAllAreaStatistics(req, res) {
     try {
@@ -95,15 +114,9 @@ export async function listAllAreaStatistics(req, res) {
         });
 
     } catch (error) {
-        console.error('Get all statistics error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve statistics'
-        });
+        return handleError(res, error, 'Get all statistics error');
     }
 }
-
 
 export async function listAlerts(req, res) {
     try {
@@ -116,15 +129,9 @@ export async function listAlerts(req, res) {
         });
 
     } catch (error) {
-        console.error('Get alerts error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve alerts'
-        });
+        return handleError(res, error, 'Get alerts error');
     }
 }
-
 
 export async function listAlertsByArea(req, res) {
     try {
@@ -147,15 +154,9 @@ export async function listAlertsByArea(req, res) {
         });
 
     } catch (error) {
-        console.error('Get alerts by area error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve area alerts'
-        });
+        return handleError(res, error, 'Get alerts by area error');
     }
 }
-
 
 export async function listAlertsByLevel(req, res) {
     try {
@@ -182,11 +183,6 @@ export async function listAlertsByLevel(req, res) {
         });
 
     } catch (error) {
-        console.error('Get alerts by level error:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Failed to retrieve alerts'
-        });
+        return handleError(res, error, 'Get alerts by level error');
     }
 }
