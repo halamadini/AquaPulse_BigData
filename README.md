@@ -1,190 +1,601 @@
-AquaPulse 💧
-Smart Water Availability Monitoring System
+# 💧 AquaPulse
 
-Big Data Engineering — Course 10672333 | Fall 2026
-An-Najah National University | Dr. Hamed Abdelhaq
-Overview
-AquaPulse is a big data platform that monitors water availability across different Palestinian areas. It processes simulated water reports to identify outages, low water pressure, and water leaks, and presents analytical results and alerts to support monitoring and decision-making.
+### Smart Water Availability Monitoring System
 
-The system demonstrates an integrated pipeline from event generation through Kafka, Spark processing, MongoDB storage, REST APIs, and an interactive dashboard. The dataset is synthetic and does not represent verified real-world water conditions.
-System Architecture
-AquaPulse follows an end-to-end big data pipeline:
-1. Data Generation: Generates synthetic water reports with a report ID, area, issue type, description and timestamp.
-2. Apache Kafka: Receives JSON events through the water-reports topic.
-3. Spark Structured Streaming: Consumes incoming reports in micro-batches.
-4. Data Cleaning and Validation: Parses JSON into DataFrames, handles missing values and filters invalid reports.
-5. Bloom Filter: Supports efficient detection and removal of duplicate reports.
-6. Spark SQL Analytics: Calculates report statistics, area rankings and alerts.
-7. Backend REST API: Receives cleaned reports and analytical results from Spark via HTTP.
-8. MongoDB Atlas: Stores reports, area statistics and alerts through the backend.
-9. React Dashboard: Retrieves stored data through the backend APIs and presents statistics, charts, maps and alerts.
-Technologies
-Component	Technology
-Event generation	Scala, synthetic JSON reports
-Message broker	Apache Kafka 3.9.1 (KRaft)
-Streaming and analytics	Apache Spark 4.2.0, Structured Streaming, Spark SQL, DataFrames
-Duplicate detection	Bloom filter
-Storage	MongoDB Atlas
-Backend	Node.js, Express, REST APIs
-Frontend	React, Vite
-Build tools	sbt, npm
-Version control	Git, GitHub
+**Big Data Engineering — Course 10672333 | Fall 2026**
 
+**An-Najah National University | Dr. Hamed Abdelhaq**
 
-Repository structure
+---
+
+## 🌊 Project Overview
+
+AquaPulse is a big data platform designed to monitor water availability and water-related issues across different Palestinian areas.
+
+The system processes simulated water reports to identify:
+
+- Water outages.
+- Low water pressure.
+- Water leaks.
+- Affected areas.
+- Water-related alerts and statistics.
+
+The main goal is to support monitoring and decision-making through an integrated big data pipeline and an interactive dashboard.
+
+The project uses synthetic data for demonstration purposes and does not represent verified real-world water conditions.
+
+---
+
+## 🏗️ System Architecture
+
+AquaPulse follows an end-to-end big data pipeline consisting of the following stages:
+
+1. **Data Generation:** Generates synthetic water reports containing a unique report ID, area, issue type, description, and timestamp.
+2. **Apache Kafka:** Receives JSON events through the `water-reports` topic.
+3. **Spark Structured Streaming:** Consumes incoming reports in micro-batches.
+4. **Data Cleaning and Validation:** Parses JSON into DataFrames, handles missing values, and filters invalid reports.
+5. **Bloom Filter:** Supports efficient duplicate report detection and removal.
+6. **Spark SQL Analytics:** Calculates statistics, area rankings, and alerts.
+7. **Backend REST API:** Receives processed reports and analytical results from Spark through HTTP requests.
+8. **MongoDB Atlas:** Stores reports, area statistics, and alerts.
+9. **React Dashboard:** Retrieves stored data through REST APIs and displays statistics, charts, maps, and alerts.
+
+---
+
+## 🛠️ Technologies Used
+
+| Component | Technology |
+|---|---|
+| Data Generation | Scala and synthetic JSON data |
+| Message Broker | Apache Kafka 3.9.1 (KRaft) |
+| Data Processing | Apache Spark 4.2.0 |
+| Stream Processing | Spark Structured Streaming |
+| Data Analytics | Spark SQL and DataFrames |
+| Duplicate Detection | Bloom Filter |
+| Database | MongoDB Atlas |
+| Backend | Node.js and Express.js |
+| Communication | REST APIs and HTTP |
+| Frontend | React and Vite |
+| Build Tools | sbt and npm |
+| Version Control | Git and GitHub |
+
+---
+
+## 📁 Repository Structure
+
+```text
 AquaPulse_BigData/
-├── backend/                # API, MongoDB models and controllers
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── server.js
+│   ├── .env.example
+│   └── README.md
 ├── bigdata/
-│   ├── kafka/              # Kafka documentation and Scala producer
-│   ├── spark/              # Streaming, cleaning, SQL and integration
-│   └── bloom-filter/       # Bloom filter related component
-├── data/                   # Sample data
-├── docs/                   # Project documentation
-├── frontend/               # React dashboard
+│   ├── kafka/
+│   │   ├── producer/
+│   │   └── README.md
+│   ├── spark/
+│   ├── bloom-filter/
+│   └── README.md
+├── data/
+├── docs/
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── .env.example
+│   └── README.md
 └── README.md
-Data model
-Each water report contains a unique reportId, area, issueType, description, and reportedAt timestamp. Supported issue types include WATER_OUTAGE, LOW_WATER_PRESSURE, and WATER_LEAK.
+```
 
-A sample dataset is available in data/sample-reports.json. The Kafka producer generates additional synthetic reports for demonstrations.
-Processing pipeline
-- Kafka receives timestamped JSON events through the water-reports topic.
-- Spark reads Kafka events, parses them into DataFrames, cleans and validates report fields, and processes incoming micro-batches.
-- The report processing pipeline uses a Bloom filter for duplicate detection and Spark SQL for analytical results.
-- Spark sends processed reports and analytics to the backend through HTTP requests.
-- The backend stores reports, area statistics and alerts in MongoDB Atlas and provides endpoints for dashboard access.
-Spark SQL analytics
-The implemented analysis includes total reports, reports by area, reports by issue, unique reports, duplicate reports, reports by area and issue, unique reports by area, outage percentage, area ranking, area statistics, and alerts. The current streaming path runs these analyses within micro-batches; a separate time-windowed stateful streaming query with a watermark remains to be completed or verified before claiming that requirement is met.
-Bloom filter evaluation
-A benchmark implementation (bigdata/spark/src/main/scala/com/aquapulse/BloomFilterBenchmark.scala) provides a comparison with an exact set-based approach. The final evaluation should report filter parameters, observed error, memory estimates or measurements (clearly distinguished), and execution time. Do not interpret the successful run of unique reports as a duplicate rejection test.
-Prerequisites
-- Git
-- Node.js LTS and npm
-- Java 21 (used in the verified local run)
-- sbt
-- Apache Kafka 3.9.1, installed locally and initialized for KRaft
-- MongoDB Atlas account and database access
-- Internet access for dependencies and Atlas connectivity
-Running the system locally (Windows PowerShell)
-Clone the repository if needed:
+---
+
+## 📋 Data Model
+
+Each water report contains the following fields:
+
+| Field | Description |
+|---|---|
+| `reportId` | Unique identifier for each report |
+| `area` | Geographical area |
+| `issueType` | Type of water issue |
+| `description` | Description of the reported problem |
+| `reportedAt` | Date and time of the report |
+
+### Supported Water Issues
+
+- `WATER_OUTAGE`
+- `LOW_WATER_PRESSURE`
+- `WATER_LEAK`
+
+Sample data is provided in the `data/` directory. Additional synthetic reports can be generated using the Kafka producer.
+
+---
+
+## 📨 Apache Kafka
+
+Apache Kafka acts as the message broker between the data generator and Spark.
+
+### Main Features
+
+- Synthetic water report generation.
+- Unique report identifiers.
+- JSON serialization.
+- Timestamped events.
+- Publishing reports to Kafka.
+- Integration with Spark Structured Streaming.
+
+### Kafka Configuration
+
+| Property | Value |
+|---|---|
+| Bootstrap Server | `localhost:9092` |
+| Topic | `water-reports` |
+| Message Format | JSON |
+| Kafka Mode | KRaft |
+
+---
+
+## ⚡ Spark Structured Streaming
+
+Spark Structured Streaming receives incoming water reports from Kafka and processes them using micro-batches.
+
+### Main Features
+
+- Kafka stream consumption.
+- JSON parsing.
+- DataFrame transformation.
+- Data cleaning and validation.
+- Integration with the report processing pipeline.
+- Sending processed results to the backend.
+- Checkpoint-based streaming execution.
+
+Stateful event-time windowing and watermarking require completion or further verification in the current streaming implementation.
+
+---
+
+## 🧹 Data Cleaning and Validation
+
+Incoming water reports are cleaned and validated before further processing.
+
+The cleaning process includes:
+
+- Handling missing values.
+- Removing unnecessary whitespace.
+- Standardizing area names.
+- Validating required fields.
+- Validating supported water issue types.
+- Validating report timestamps.
+- Filtering invalid reports.
+- Preparing clean data for duplicate detection and analytics.
+
+---
+
+## 🔍 Bloom Filter
+
+A Bloom Filter is used as a probabilistic data structure to support efficient duplicate report detection.
+
+It checks whether a report identifier may have been processed previously, reducing the memory requirements associated with maintaining large sets of identifiers.
+
+### Benchmark
+
+The project includes a benchmark implementation that compares the Bloom Filter with an exact set-based approach.
+
+The comparison considers:
+
+- False positive rate and observed error.
+- Memory usage or estimated memory requirements.
+- Execution time.
+- Exact versus approximate results.
+- Bloom Filter configuration parameters.
+
+Benchmark results and parameter justification should be documented after running the evaluation.
+
+---
+
+## 📊 Spark SQL Analytics
+
+The project implements 11 analytical queries using Spark SQL and DataFrames.
+
+| Query | Description |
+|---|---|
+| 1 | Total Reports |
+| 2 | Reports by Area |
+| 3 | Reports by Issue Type |
+| 4 | Unique Reports |
+| 5 | Duplicate Reports |
+| 6 | Reports by Area and Issue |
+| 7 | Unique Reports by Area |
+| 8 | Water Outage Percentage |
+| 9 | Area Ranking |
+| 10 | Area Statistics |
+| 11 | Alert Generation |
+
+These queries help identify affected areas, analyze water-related issues, and generate useful monitoring results.
+
+---
+
+## 🗄️ MongoDB Atlas
+
+MongoDB Atlas is used to store processed data and analytical results.
+
+### Storage Components
+
+| Component | Purpose |
+|---|---|
+| Reports | Stores cleaned water reports |
+| Area Statistics | Stores analytical results for each area |
+| Alerts | Stores generated water-related alerts |
+
+The backend communicates with MongoDB Atlas to insert, update, and retrieve processed data.
+
+MongoDB Atlas is a cloud-based database service, so a local MongoDB server is not required.
+
+---
+
+## 🔗 Backend REST API
+
+The backend is implemented using Node.js and Express.js.
+
+### Main Responsibilities
+
+- Connecting to MongoDB Atlas.
+- Receiving processed reports from Spark.
+- Receiving analytical results and alerts.
+- Validating incoming data.
+- Performing database operations.
+- Providing data to the frontend dashboard.
+
+### Verified Integration Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/reports` | Store processed water reports |
+| POST | `/api/analytics` | Store area statistics and alerts |
+
+The backend also provides data retrieval endpoints for dashboard access. Refer to the backend documentation and route files for the complete API reference.
+
+---
+
+## 🖥️ Frontend Dashboard
+
+The AquaPulse dashboard is developed using React and Vite.
+
+### Dashboard Features
+
+- Total water reports.
+- Affected areas.
+- Water outage statistics.
+- Active and stored alerts.
+- Interactive area maps.
+- Charts and visualizations.
+- Live monitoring interface.
+- Analytical statistics.
+- Authorities dashboard.
+- Arabic and English language support.
+
+The frontend retrieves stored information from the backend REST APIs.
+
+---
+
+## 📦 Prerequisites
+
+Before running the project, make sure the following are installed or configured:
+
+- Git.
+- Java 21.
+- sbt.
+- Apache Kafka 3.9.1.
+- Node.js and npm.
+- MongoDB Atlas account.
+- Internet access for dependencies and database connectivity.
+
+---
+
+## 🚀 Running the Project Locally
+
+The following instructions describe the tested Windows PowerShell setup without Docker.
+
+Use a separate terminal for each long-running service.
+
+### Step 1 — Clone the Repository
+
+```powershell
 git clone https://github.com/halamadini/AquaPulse_BigData.git
 cd AquaPulse_BigData
-Use a separate terminal for each long-running service. Start the backend before Spark so its HTTP sink is available. The instructions below reproduce the local setup tested on December 13, 2026. Paths may need adjustment on other computers.
-1. Start Kafka
-For an existing, initialized Kafka installation:
-cd C:\kafka\kafka_2.13-3.9.1
-$env:KAFKA_HEAP_OPTS="-Xms1G -Xmx1G"
-.\bin\windows\kafka-server-start.bat .\config\kraft\server.properties
-For a new installation, configure the KRaft storage path and initialize storage once using Kafka's documented procedure before starting the broker. Do not reformat existing storage.
+```
 
-From a separate terminal in the Kafka installation directory, verify or create the topic:
+### Step 2 — Start Apache Kafka
+
+Open a new terminal:
+
+```powershell
+cd C:\kafka\kafka_2.13-3.9.1
+```
+
+Configure the Kafka heap:
+
+```powershell
+$env:KAFKA_HEAP_OPTS="-Xms1G -Xmx1G"
+```
+
+Start Kafka:
+
+```powershell
+.\bin\windows\kafka-server-start.bat .\config\kraft\server.properties
+```
+
+This assumes Kafka KRaft storage has already been initialized. For a new installation, configure and initialize storage before starting Kafka. Do not reformat existing storage.
+
+Verify the Kafka topic:
+
+```powershell
 .\bin\windows\kafka-topics.bat --list --bootstrap-server localhost:9092
+```
+
+Create the topic if it does not exist:
+
+```powershell
 .\bin\windows\kafka-topics.bat --create --if-not-exists --topic water-reports --bootstrap-server localhost:9092 --partitions 1 --replication-factor 1
-2. Configure MongoDB Atlas and start the backend
-Allow the client IP in Atlas network access and create a database user with suitable permissions. In a new terminal at the repository root:
+```
+
+Keep the Kafka server running.
+
+---
+
+### Step 3 — Configure MongoDB and Start the Backend
+
+Open a new terminal from the project root:
+
+```powershell
 cd backend
+```
+
+Create the environment file if needed:
+
+```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-Edit the local backend/.env file, using your own credentials:
+```
+
+Configure `backend/.env` using your own MongoDB Atlas credentials:
+
+```env
 PORT=5000
 MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/
 MONGODB_DATABASE=aquapulse
 KAFKA_BROKERS=localhost:9092
 KAFKA_REPORTS_TOPIC=water-reports
-Never commit .env or expose the connection URI in screenshots or videos. MongoDB Atlas is a cloud service and does not need a local MongoDB server.
+```
+
+Make sure your IP address is authorized in MongoDB Atlas Network Access.
+
+Install dependencies:
+
+```powershell
 npm install
+```
+
+Start the backend:
+
+```powershell
 npm start
+```
+
 Expected output:
+
+```text
 MongoDB connected successfully: aquapulse
 AquaPulse backend listening on http://localhost:5000
-3. Start Spark Structured Streaming
-In a new terminal at the repository root:
+```
+
+Backend URL: http://localhost:5000
+
+Keep the backend running.
+
+---
+
+### Step 4 — Start Spark Structured Streaming
+
+Open a new terminal from the project root:
+
+```powershell
 cd bigdata/spark
+```
+
+Start the interactive sbt shell:
+
+```powershell
 sbt
-Inside the interactive sbt shell, run the following commands individually:
+```
+
+Run the following commands individually inside sbt:
+
+```scala
 set libraryDependencies := libraryDependencies.value.map(_.withConfigurations(None))
+```
+
+```scala
 set ThisBuild / scalaVersion := "2.13.18"
+```
+
+```scala
 runMain com.aquapulse.WaterReportsStreaming
-The temporary settings are needed for the tested local sbt execution because the current build marks Spark dependencies as Provided and declares Scala 2.13.16, while the runtime dependency requires 2.13.18. These commands do not modify the tracked build file. Reapply them after restarting sbt unless the build configuration has been updated.
+```
+
+These temporary settings resolve the dependency scope and Scala version issues encountered during local execution.
+
+They do not modify the tracked `build.sbt` file. Reapply them after restarting sbt unless the build configuration has been updated.
 
 Spark UI: http://localhost:4040
-4. Generate and publish water reports
-In a new terminal at the repository root:
+
+Keep Spark running.
+
+---
+
+### Step 5 — Run Kafka Producer
+
+Open another terminal from the project root:
+
+```powershell
 cd bigdata/kafka/producer
+```
+
+Run the producer:
+
+```powershell
 sbt "runMain aquapulse.WaterKafkaProducer"
+```
+
 Expected output:
+
+```text
 100 water reports sent successfully!
-The producer exits after sending the reports. Spark and Kafka should remain running. Inspect Spark's output for processed batches and successful HTTP responses from the backend.
-5. Start the dashboard
-In a new terminal at the repository root:
+```
+
+The producer generates synthetic water reports and publishes them to the Kafka topic.
+
+Spark receives and processes the incoming reports, then sends the results to the backend for storage.
+
+---
+
+### Step 6 — Start the Frontend Dashboard
+
+Open another terminal from the project root:
+
+```powershell
 cd frontend
+```
+
+Install dependencies:
+
+```powershell
 npm install
+```
+
+Start the frontend:
+
+```powershell
 npm run dev
-Open the URL printed by Vite (normally http://localhost:5173). Use the frontend's .env.example if a different API URL is required.
-MongoDB and REST API
-The tested database name is aquapulse. The storage design includes reports, area statistics, and alerts. The backend uses validation and bulk database operations to store results.
-Method	Endpoint	Purpose
-GET	/api/health	Backend health check
-GET	/api/reports	Retrieve reports
-POST	/api/reports	Store processed reports
-POST	/api/analytics	Store statistics and alerts
-GET	/api/analytics/summary	Dashboard summary
-GET	/api/analytics/statistics	Area statistics
+```
 
+Open the URL provided by Vite:
 
-Example checks in PowerShell:
-Invoke-RestMethod http://localhost:5000/api/health
-Invoke-RestMethod http://localhost:5000/api/analytics/summary
-Dashboard
-The interface includes Dashboard, Live Monitoring, Area Map, Analytics & Statistics, Alerts, and Authorities Dashboard navigation, with an Arabic/English language selector. The dashboard displays stored reports, affected areas, water issues, and alerts.
-Verified integration results
-During the December 13, 2026 local integration test, the producer published 100 reports. Spark received them in two micro-batches and the backend confirmed insertion of all 100 reports and 100 alerts.
-Metric	Batch 1	Batch 2	Total
-Received reports	1	99	100
-Accepted reports	1	99	100
-Inserted reports	1	99	100
-Inserted alerts	1	99	100
+http://localhost:5173
 
+Use the frontend environment configuration if a different backend URL is required.
 
-Issue type	New reports
-Water leaks	44
-Low water pressure	32
-Water outages	24
+---
 
+## ✅ Verified Integration Results
 
-The dashboard displayed 216 stored reports, 8 affected areas, 34 water outages and 216 stored alerts after the test. These dashboard totals include existing data and are not the totals of the new 100-report batch alone.
-Screenshots
-<!-- Add screenshots here after capturing them. Suggested paths (create the files before uncommenting):
-![Kafka producer](docs/screenshots/kafka-producer.png)
-![Spark processing](docs/screenshots/spark-processing.png)
-![Backend and MongoDB connection](docs/screenshots/backend-running.png)
-![MongoDB collections](docs/screenshots/mongodb-collections.png)
-![Dashboard overview](docs/screenshots/dashboard.png)
-![Analytics](docs/screenshots/analytics.png)
-![Area map](docs/screenshots/area-map.png)
-![Alerts](docs/screenshots/alerts.png)
--->
+An end-to-end integration test was successfully performed on December 13, 2026.
 
-## Team Contributions
-Member	Main responsibility
-Yaqeen	Kafka setup, data generation, producer and Kafka documentation
-Hala	Spark Structured Streaming, Kafka consumption, data cleaning and validation
-Manwa	Bloom filter, deduplication, Spark SQL analytics and benchmark
-Tabarak	MongoDB integration, backend APIs, Spark HTTP integration and frontend dashboard
+The Kafka producer generated and published 100 new water reports.
 
+Spark received the reports in two micro-batches, processed the data, executed the analytical queries, and successfully sent the results to the backend.
 
-Limitations and further verification
-- Synthetic reports are used instead of real water-service data.
-- The successful integration run demonstrates micro-batch processing and persistence; it does not independently verify rejection of invalid or duplicate inputs.
-- Stateful event-time windowing and watermarking need completion or verification in the current streaming code.
-- Verify a separate Spark batch analysis over stored data and record the Bloom filter benchmark results before final submission.
-- Spark emitted window-ranking performance and heartbeat timeout warnings; the tested batches completed before the heartbeat warning. Long-running stability still requires testing.
-- npm reported two moderate vulnerabilities in the backend dependency audit; review them before deployment.
-- Local sbt runtime settings currently require the adjustments documented above.
-Documentation
-- [Kafka documentation](bigdata/kafka/README.md)
-- [Backend documentation](backend/README.md)
-- [Frontend documentation](frontend/README.md)
-- [Big data documentation](bigdata/README.md)
+### Processing Results
 
-Before editing, run `git pull`. Work on a separate branch for each feature where possible, then open a Pull Request for review. Avoid committing `.env`, `node_modules/`, build output, or real personal data.
+| Metric | Batch 1 | Batch 2 | Total |
+|---|---:|---:|---:|
+| Received Reports | 1 | 99 | 100 |
+| Accepted Reports | 1 | 99 | 100 |
+| Inserted Reports | 1 | 99 | 100 |
+| Inserted Alerts | 1 | 99 | 100 |
+
+### Water Issue Distribution
+
+| Issue Type | Number of New Reports |
+|---|---:|
+| Water Leaks | 44 |
+| Low Water Pressure | 32 |
+| Water Outages | 24 |
+| **Total** | **100** |
+
+### Dashboard Results
+
+After the integration test, the dashboard displayed:
+
+| Metric | Result |
+|---|---:|
+| Total Stored Reports | 216 |
+| Affected Areas | 8 |
+| Water Outages | 34 |
+| Stored Alerts | 216 |
+
+These dashboard totals include previously stored data in addition to the new reports.
+
+### Verified Components
+
+- Kafka server and producer.
+- Spark compilation and streaming execution.
+- Micro-batch data processing.
+- Spark SQL analytical queries.
+- Spark HTTP integration.
+- Backend REST API integration.
+- MongoDB Atlas connectivity and data storage.
+- Frontend dashboard execution.
+- End-to-end system integration.
+
+---
+
+## 👥 Team Contributions
+
+| Team Member | Main Responsibilities |
+|---|---|
+| **Yaqeen** | Kafka configuration, data generation, Kafka producer, and Kafka documentation |
+| **Hala** | Spark Structured Streaming, Kafka consumption, data cleaning, and data validation |
+| **Manwa** | Bloom Filter, duplicate detection, Spark SQL analytics, and benchmark implementation |
+| **Tabarak** | MongoDB integration, backend development, REST APIs, Spark HTTP integration, and frontend dashboard |
+
+---
+
+## ⚠️ Limitations and Further Verification
+
+- The project uses synthetic data rather than verified real-world water reports.
+- Stateful event-time windowing and watermarking require completion or further verification.
+- Additional tests are needed to demonstrate invalid report rejection and duplicate detection.
+- Spark batch analysis over stored data requires further verification.
+- Bloom Filter benchmark results require final evaluation and documentation.
+- Long-running streaming stability requires additional testing.
+- Backend dependency security warnings should be reviewed before production deployment.
+- Local Spark execution currently requires temporary sbt configuration adjustments.
+
+---
+
+## 🔐 Security
+
+- Never commit actual database credentials.
+- Keep `.env` files private.
+- Use `.env.example` for configuration templates.
+- Do not expose MongoDB connection strings in screenshots or demonstration videos.
+- Avoid committing `node_modules`, generated build files, or sensitive information.
+
+---
+
+## 📚 Additional Documentation
+
+Detailed component documentation is available in the following files:
+
+- [Kafka Documentation](bigdata/kafka/README.md)
+- [Big Data Documentation](bigdata/README.md)
+- [Backend Documentation](backend/README.md)
+- [Frontend Documentation](frontend/README.md)
+
+---
+
+## 🎓 Academic Project
+
+This project was developed as part of the Big Data Engineering course at An-Najah National University.
+
+AquaPulse demonstrates the integration of event generation, distributed data processing, probabilistic data structures, cloud database storage, backend services, and interactive data visualization within a unified big data system.
+
+---
+
+**AquaPulse — Smart Water Monitoring Through Big Data. 💧**
+
 
 
